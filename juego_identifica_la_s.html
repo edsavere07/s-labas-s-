@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego Educativo: ¡El Desafío de la S!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        }
+        .font-baby {
+            font-family: 'Fredoka One', cursive;
+        }
+        .shadow-bubble {
+            box-shadow: 0 8px 0px 0px rgba(0, 0, 0, 0.15);
+        }
+        .star-pulse {
+            animation: starPulse 1.5s infinite ease-in-out;
+        }
+        @keyframes starPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(250,204,21,0.6)); }
+            50% { transform: scale(1.15); filter: drop-shadow(0 0 12px rgba(250,204,21,1)); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 overflow-x-hidden">
+
+    <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl border-4 border-emerald-400 p-6 md:p-8 relative text-center">
+        
+        <!-- ================= MARCADORES DE ESTRELLAS Y PROGRESO ================= -->
+        <div id="game-header" class="hidden flex-col gap-4 mb-6">
+            <!-- Estrellas acumuladas -->
+            <div class="flex justify-between items-center bg-emerald-50 rounded-2xl p-3 border border-emerald-200">
+                <span class="text-sm font-bold text-emerald-800">Estrellas:</span>
+                <div class="flex gap-2">
+                    <span id="star-1" class="text-2xl filter grayscale opacity-30 transition-all duration-500">⭐</span>
+                    <span id="star-2" class="text-2xl filter grayscale opacity-30 transition-all duration-500">⭐</span>
+                    <span id="star-3" class="text-2xl filter grayscale opacity-30 transition-all duration-500">⭐</span>
+                </div>
+                <div class="bg-yellow-400 text-white font-baby px-3 py-1 rounded-full text-sm">
+                    <span id="score-badge">0</span> / 150 Pts
+                </div>
+            </div>
+
+            <!-- Nivel actual e Indicador de tiempo -->
+            <div class="flex justify-between items-center gap-4">
+                <div class="text-left">
+                    <div class="text-xs text-gray-500 font-bold uppercase tracking-wider">Desafío</div>
+                    <div id="level-badge" class="font-baby text-lg text-emerald-600">Nivel 1: ¡Sin Prisa! 🐢</div>
+                </div>
+                
+                <!-- Cronómetro Visual -->
+                <div id="timer-box" class="invisible flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-600 px-3 py-1.5 rounded-xl font-bold">
+                    <span>⏱️</span>
+                    <span id="timer-sec" class="text-xl font-baby">10</span>s
+                </div>
+            </div>
+
+            <!-- Barra de Progreso General -->
+            <div class="w-full bg-gray-100 rounded-full h-4 overflow-hidden border border-gray-200">
+                <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-yellow-400 h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- ================= PANTALLA DE INICIO ================= -->
+        <div id="screen-start" class="space-y-6">
+            <!-- Sami la Serpiente (Animación SVG) -->
+            <div class="mx-auto w-44 h-44 flex items-center justify-center">
+                <svg class="w-full h-full animate-bounce" viewBox="0 0 100 100">
+                    <path d="M20,80 Q40,40 50,60 T80,30" fill="none" stroke="#34d399" stroke-width="12" stroke-linecap="round"/>
+                    <circle cx="80" cy="30" r="10" fill="#34d399" />
+                    <!-- Ojos -->
+                    <circle cx="77" cy="27" r="2.5" fill="black" />
+                    <circle cx="83" cy="27" r="2.5" fill="black" />
+                    <path d="M88,30 L95,30 M95,30 L98,27 M95,30 L98,33" fill="none" stroke="#ef4444" stroke-width="2" />
+                </svg>
+            </div>
+            
+            <h1 class="text-4xl font-baby text-emerald-600 tracking-wide leading-tight">
+                ¡El Super Desafío<br>de la Letra S!
+            </h1>
+            
+            <p class="text-gray-700 font-medium">
+                Ayuda a Sami a pasar los <strong>3 niveles</strong>. ¡Aprenderemos el sonido sss directo e inverso de forma super divertida!
+            </p>
+
+            <!-- Niveles explicados -->
+            <div class="bg-emerald-50 p-4 rounded-2xl border-2 border-dashed border-emerald-200 text-left space-y-3 text-sm">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🐢</span> 
+                    <span><strong>Nivel 1 (0-50 pts):</strong> Sin límite de tiempo para practicar.</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">⚡</span> 
+                    <span><strong>Nivel 2 (50-100 pts):</strong> ¡Rápido! Tienes 10 segundos por palabra.</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🚀</span> 
+                    <span><strong>Nivel 3 (100-150 pts):</strong> ¡Extremo! Solo 5 segundos de tiempo.</span>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="w-full bg-emerald-400 hover:bg-emerald-500 text-white font-baby text-2xl py-4 px-8 rounded-2xl transform active:scale-95 transition-all shadow-bubble border-b-8 border-emerald-600">
+                ¡EMPEZAR EL RETO! 🎮
+            </button>
+        </div>
+
+        <!-- ================= PANTALLA DE JUEGO ================= -->
+        <div id="screen-game" class="hidden space-y-6">
+            <h2 class="text-2xl font-baby text-gray-700">
+                ¿Lleva el sonido de la /s/?
+            </h2>
+
+            <!-- Tarjeta de Pregunta -->
+            <div class="bg-yellow-50 border-4 border-yellow-200 rounded-3xl p-6 flex flex-col items-center justify-center relative min-h-[240px]">
+                
+                <!-- Distintivo de Sílaba Inversa (Ayuda DUA Visual) -->
+                <div id="inverse-badge" class="hidden absolute top-4 left-4 bg-purple-100 border border-purple-300 text-purple-700 text-xs px-3 py-1 rounded-full font-bold">
+                    🔁 Sílaba Inversa (as, es, is, os, us)
+                </div>
+
+                <!-- Botón parlante integrado -->
+                <button onclick="speakCurrentWord()" class="absolute top-4 right-4 bg-white hover:bg-gray-100 border border-gray-300 p-2.5 rounded-full shadow-md text-emerald-500 active:scale-90 transition-all" title="Escuchar sonido">
+                    🔊 Voz
+                </button>
+
+                <!-- Icono/Emoji representativo -->
+                <div id="card-emoji" class="text-9xl select-none filter drop-shadow-md my-2 animate-pulse">
+                    🍉
+                </div>
+                
+                <!-- Palabra legible -->
+                <div id="card-word" class="text-4xl font-baby text-emerald-600 tracking-wider capitalize">
+                    Sapo
+                </div>
+            </div>
+
+            <!-- Botones de Opción -->
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="checkAnswer(true)" class="bg-emerald-400 hover:bg-emerald-500 text-white font-baby text-2xl py-5 px-4 rounded-3xl transform active:scale-95 transition-all shadow-bubble border-b-8 border-emerald-600 flex flex-col items-center justify-center gap-1">
+                    <span>SÍ 👍</span>
+                    <span class="text-xs font-sans font-bold">Tiene el sonido S</span>
+                </button>
+                <button onclick="checkAnswer(false)" class="bg-rose-400 hover:bg-rose-500 text-white font-baby text-2xl py-5 px-4 rounded-3xl transform active:scale-95 transition-all shadow-bubble border-b-8 border-rose-600 flex flex-col items-center justify-center gap-1">
+                    <span>NO 👎</span>
+                    <span class="text-xs font-sans font-bold">No tiene el sonido S</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= PANTALLA TRANSITORIA / LOGRO DE NIVEL ================= -->
+        <div id="screen-level-up" class="hidden space-y-6">
+            <div class="text-7xl animate-bounce">⭐</div>
+            <h2 id="levelup-title" class="text-3xl font-baby text-yellow-500">¡Nivel Completado!</h2>
+            <p id="levelup-desc" class="text-lg text-gray-700 font-medium px-4"></p>
+            
+            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                <span class="text-emerald-800 font-bold">Estrella ganada:</span>
+                <div class="text-4xl mt-1">⭐</div>
+            </div>
+
+            <button onclick="startNextLevel()" class="w-full bg-emerald-400 hover:bg-emerald-500 text-white font-baby text-2xl py-4 px-8 rounded-2xl transform active:scale-95 transition-all shadow-bubble border-b-8 border-emerald-600">
+                ¡SIGUIENTE NIVEL! 🚀
+            </button>
+        </div>
+
+        <!-- ================= PANTALLA FINAL (VICTORIA DE SÚPER ESTRELLA) ================= -->
+        <div id="screen-results" class="hidden space-y-6">
+            <!-- Icono Súper Estrella Ganadora -->
+            <div class="relative w-40 h-40 mx-auto flex items-center justify-center star-pulse">
+                <span class="text-9xl">🏆</span>
+                <span class="text-5xl absolute top-10">⭐</span>
+            </div>
+
+            <h2 class="text-4xl font-baby text-yellow-500 leading-tight">
+                ¡SÚPER ESTRELLA<br>DESBLOQUEADA!
+            </h2>
+            
+            <p class="text-xl text-emerald-800 font-bold">
+                ¡Eres el guardián absoluto de la S! 🐍🌟
+            </p>
+
+            <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-amber-900 font-medium">
+                "¡Increíble! Dominaste los tres niveles, las palabras complejas e inversas y venciste al reloj."
+            </div>
+
+            <button onclick="restartGame()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-white font-baby text-2xl py-4 px-8 rounded-2xl transform active:scale-95 transition-all shadow-bubble border-b-8 border-yellow-600">
+                ¡VOLVER A EMPEZAR! 🔄
+            </button>
+        </div>
+
+        <!-- ================= POPUP NOTIFICACIÓN RAPIDA ================= -->
+        <div id="feedback-alert" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-4 border-yellow-300 transform scale-95 transition-transform duration-300">
+                <div class="text-6xl mb-2" id="alert-icon">🎉</div>
+                <h3 class="text-2xl font-baby" id="alert-title">¡Excelente!</h3>
+                <p class="text-gray-600 mt-2" id="alert-desc">¡Sigue así!</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Banco de palabras cuidadosamente seleccionadas. 
+        // Se incluyen sílabas inversas y palabras sin S para contraste.
+        const wordsBank = [
+            // Sílabas Directas con S (hasS: true, isInverse: false)
+            { word: "sapo", emoji: "🐸", hasS: true, isInverse: false },
+            { word: "sol", emoji: "☀️", hasS: true, isInverse: false },
+            { word: "silla", emoji: "🪑", hasS: true, isInverse: false },
+            { word: "sopa", emoji: "🍲", hasS: true, isInverse: false },
+            { word: "oso", emoji: "🐻", hasS: true, isInverse: false },
+            { word: "mesa", emoji: "🪵", hasS: true, isInverse: false },
+            { word: "semáforo", emoji: "🚥", hasS: true, isInverse: false },
+            { word: "sandía", emoji: "🍉", hasS: true, isInverse: false },
+
+            // Sílabas Inversas con S (hasS: true, isInverse: true)
+            { word: "isla", emoji: "🌴", hasS: true, isInverse: true },
+            { word: "escoba", emoji: "🧹", hasS: true, isInverse: true },
+            { word: "estrella", emoji: "⭐", hasS: true, isInverse: true },
+            { word: "castillo", emoji: "🏰", hasS: true, isInverse: true },
+            { word: "bosque", emoji: "🌲", hasS: true, isInverse: true },
+            { word: "espejo", emoji: "🪞", hasS: true, isInverse: true },
+            { word: "mosca", emoji: "🪰", hasS: true, isInverse: true },
+            { word: "pasta", emoji: "🍝", hasS: true, isInverse: true },
+            { word: "casco", emoji: "🪖", hasS: true, isInverse: true },
+            { word: "pista", emoji: "🏎️", hasS: true, isInverse: true },
+
+            // Palabras Sin el sonido S (hasS: false, isInverse: false)
+            { word: "gato", emoji: "🐱", hasS: false, isInverse: false },
+            { word: "luna", emoji: "🌙", hasS: false, isInverse: false },
+            { word: "árbol", emoji: "🌳", hasS: false, isInverse: false },
+            { word: "flor", emoji: "🌸", hasS: false, isInverse: false },
+            { word: "pato", emoji: "🦆", hasS: false, isInverse: false },
+            { word: "libro", emoji: "📖", hasS: false, isInverse: false },
+            { word: "perro", emoji: "🐶", hasS: false, isInverse: false },
+            { word: "piña", emoji: "🍍", hasS: false, isInverse: false },
+            { word: "nube", emoji: "☁️", hasS: false, isInverse: false },
+            { word: "tren", emoji: "🚂", hasS: false, isInverse: false }
+        ];
+
+        let currentScore = 0;
+        let currentLevel = 1;
+        let gameDeck = [];
+        let activeWord = null;
+        let timerInterval = null;
+        let timeLeft = 0;
+        let isAnswering = false;
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Sonidos sintetizados web rápidos para feedback inclusivo
+        function playBeep(type) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(90, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'levelup') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(261.63, audioCtx.currentTime); // C4
+                    osc.frequency.setValueAtTime(329.63, audioCtx.currentTime + 0.1); // E4
+                    osc.frequency.setValueAtTime(392.00, audioCtx.currentTime + 0.2); // G4
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime + 0.3); // C5
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.55);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.55);
+                }
+            } catch (e) {
+                console.log("Audio fallido o bloqueado.");
+            }
+        }
+
+        // Síntesis de voz para soporte visual y auditivo DUA
+        function speakCurrentWord() {
+            if ('speechSynthesis' in window && activeWord) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(activeWord.word);
+                utterance.lang = 'es-EC'; // Variante ecuatoriana
+                utterance.pitch = 1.35;   // Tono más infantil e inclusivo
+                utterance.rate = 0.8;     // Pronunciación pausada
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function showScreen(screenId) {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-level-up').classList.add('hidden');
+            document.getElementById('screen-results').classList.add('hidden');
+            
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const header = document.getElementById('game-header');
+            if (screenId === 'screen-game' || screenId === 'screen-level-up') {
+                header.classList.remove('hidden');
+                header.classList.add('flex');
+            } else {
+                header.classList.add('hidden');
+            }
+        }
+
+        function shuffleDeck() {
+            gameDeck = [...wordsBank].sort(() => 0.5 - Math.random());
+        }
+
+        function startGame() {
+            currentScore = 0;
+            currentLevel = 1;
+            isAnswering = false;
+            shuffleDeck();
+            updateStarsUI();
+            updateStats();
+            showScreen('screen-game');
+            loadNextQuestion();
+        }
+
+        function loadNextQuestion() {
+            if (gameDeck.length === 0) {
+                shuffleDeck();
+            }
+
+            activeWord = gameDeck.pop();
+            isAnswering = false;
+
+            // Renderizar los elementos visuales de la tarjeta
+            document.getElementById('card-emoji').innerText = activeWord.emoji;
+            document.getElementById('card-word').innerText = activeWord.word;
+
+            // DUA: Mostrar si es una sílaba inversa para andamiaje visual
+            const inverseBadge = document.getElementById('inverse-badge');
+            if (activeWord.isInverse) {
+                inverseBadge.classList.remove('hidden');
+            } else {
+                inverseBadge.classList.add('hidden');
+            }
+
+            // Gestionar temporizadores según el nivel
+            clearInterval(timerInterval);
+            const timerBox = document.getElementById('timer-box');
+
+            if (currentLevel === 1) {
+                timerBox.classList.add('invisible');
+            } else {
+                timerBox.classList.remove('invisible');
+                timeLeft = currentLevel === 2 ? 10 : 5;
+                document.getElementById('timer-sec').innerText = timeLeft;
+                
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timer-sec').innerText = timeLeft;
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        handleTimeOut();
+                    }
+                }, 1000);
+            }
+
+            updateStats();
+            // Retrasar voz un instante para que el niño pueda prepararse visualmente
+            setTimeout(() => {
+                speakCurrentWord();
+            }, 200);
+        }
+
+        function updateStats() {
+            document.getElementById('score-badge').innerText = currentScore;
+            
+            // Texto descriptivo del nivel
+            const levelBadge = document.getElementById('level-badge');
+            if (currentLevel === 1) {
+                levelBadge.innerText = "Nivel 1: ¡Sin Prisa! 🐢";
+                levelBadge.className = "font-baby text-lg text-emerald-600";
+            } else if (currentLevel === 2) {
+                levelBadge.innerText = "Nivel 2: ¡Rápido! ⚡ (10s)";
+                levelBadge.className = "font-baby text-lg text-amber-500";
+            } else {
+                levelBadge.innerText = "Nivel 3: ¡Super Veloz! 🚀 (5s)";
+                levelBadge.className = "font-baby text-lg text-rose-500";
+            }
+
+            // Calcular porcentaje del progreso (Max 150 puntos)
+            const percentage = (currentScore / 150) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        function updateStarsUI() {
+            const star1 = document.getElementById('star-1');
+            const star2 = document.getElementById('star-2');
+            const star3 = document.getElementById('star-3');
+
+            // Resetear clases de animación y filtros
+            star1.className = "text-2xl filter grayscale opacity-30 transition-all duration-500";
+            star2.className = "text-2xl filter grayscale opacity-30 transition-all duration-500";
+            star3.className = "text-2xl filter grayscale opacity-30 transition-all duration-500";
+
+            if (currentScore >= 50) {
+                star1.className = "text-2xl filter-none opacity-100 star-pulse";
+            }
+            if (currentScore >= 100) {
+                star1.className = "text-2xl filter-none opacity-100";
+                star2.className = "text-2xl filter-none opacity-100 star-pulse";
+            }
+            if (currentScore >= 150) {
+                star1.className = "text-2xl filter-none opacity-100";
+                star2.className = "text-2xl filter-none opacity-100";
+                star3.className = "text-2xl filter-none opacity-100 star-pulse";
+            }
+        }
+
+        function checkAnswer(userChoice) {
+            if (isAnswering) return; // Evitar clicks duplicados durante la animación
+            isAnswering = true;
+            clearInterval(timerInterval);
+
+            const isCorrect = (userChoice === activeWord.hasS);
+            
+            if (isCorrect) {
+                currentScore += 10;
+                playBeep('correct');
+                
+                let feedbackText = activeWord.isInverse 
+                    ? `"${activeWord.word}" tiene sonido de la S inversa.`
+                    : `"${activeWord.word}" sí tiene el sonido S.`;
+
+                if (!activeWord.hasS) feedbackText = `"${activeWord.word}" no tiene el sonido S.`;
+
+                showFeedbackAlert('🎉', '¡Excelente!', feedbackText);
+            } else {
+                // Penalizar -5 pts pero cuidando el suelo del nivel para no frustrar
+                const levelFloor = currentLevel === 1 ? 0 : (currentLevel === 2 ? 50 : 100);
+                currentScore = Math.max(levelFloor, currentScore - 5);
+                playBeep('wrong');
+
+                let errorText = activeWord.hasS 
+                    ? `"${activeWord.word}" SÍ lleva el sonido de la S.` 
+                    : `"${activeWord.word}" no lleva sonido S.`;
+                
+                showFeedbackAlert('😮', '¡Inténtalo otra vez!', errorText);
+            }
+
+            updateStats();
+
+            // Evaluar progreso y transiciones
+            setTimeout(() => {
+                hideFeedbackAlert();
+                evaluateNextSteps();
+            }, 2500);
+        }
+
+        function handleTimeOut() {
+            if (isAnswering) return;
+            isAnswering = true;
+            playBeep('wrong');
+
+            const levelFloor = currentLevel === 1 ? 0 : (currentLevel === 2 ? 50 : 100);
+            currentScore = Math.max(levelFloor, currentScore - 5);
+
+            showFeedbackAlert('⏰', '¡Se acabó el tiempo!', `No te preocupes, ¡sigue intentándolo!`);
+            updateStats();
+
+            setTimeout(() => {
+                hideFeedbackAlert();
+                evaluateNextSteps();
+            }, 2500);
+        }
+
+        function evaluateNextSteps() {
+            // Verificar transiciones de niveles
+            if (currentLevel === 1 && currentScore >= 50) {
+                // Transición a Nivel 2
+                playBeep('levelup');
+                updateStarsUI();
+                showLevelUpScreen("¡Nivel 1 Superado!", "Ganaste tu primera estrella ⭐. Prepárate para el Nivel 2. ¡Ahora correrá el reloj de 10 segundos!", 2);
+            } else if (currentLevel === 2 && currentScore >= 100) {
+                // Transición a Nivel 3
+                playBeep('levelup');
+                updateStarsUI();
+                showLevelUpScreen("¡Nivel 2 Superado!", "¡Excelente! Ganaste la segunda estrella ⭐⭐. Ahora viene el Nivel Extremo: ¡Solo tienes 5 segundos!", 3);
+            } else if (currentScore >= 150) {
+                // Victoria Máxima
+                updateStarsUI();
+                showScreen('screen-results');
+            } else {
+                // Continuar jugando el nivel actual
+                loadNextQuestion();
+            }
+        }
+
+        function showLevelUpScreen(title, desc, nextLevelNum) {
+            document.getElementById('levelup-title').innerText = title;
+            document.getElementById('levelup-desc').innerText = desc;
+            currentLevel = nextLevelNum;
+            showScreen('screen-level-up');
+        }
+
+        function startNextLevel() {
+            showScreen('screen-game');
+            loadNextQuestion();
+        }
+
+        function showFeedbackAlert(icon, title, desc) {
+            document.getElementById('alert-icon').innerText = icon;
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-desc').innerText = desc;
+            document.getElementById('feedback-alert').classList.remove('hidden');
+        }
+
+        function hideFeedbackAlert() {
+            document.getElementById('feedback-alert').classList.add('hidden');
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        // Atajos de Accesibilidad con Teclado (DUA)
+        document.addEventListener('keydown', (e) => {
+            const gameScreen = document.getElementById('screen-game');
+            if (!gameScreen.classList.contains('hidden') && !isAnswering) {
+                if (e.key === 'ArrowLeft') {
+                    checkAnswer(true);
+                } else if (e.key === 'ArrowRight') {
+                    checkAnswer(false);
+                } else if (e.key === ' ' || e.key === 'ArrowUp') {
+                    speakCurrentWord();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
